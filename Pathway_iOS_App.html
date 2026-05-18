@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学训合一 · Pathway</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+  :root {
+    --ink: #1A1817;
+    --ink-soft: #4A4540;
+    --ink-muted: #8A8377;
+    --paper: #FAF8F4;
+    --paper-warm: #F5F0E6;
+    --card: #FFFFFF;
+    --line: #E8E2D5;
+    --accent: #B7791F;
+    --accent-soft: #F3E8D0;
+    --forest: #2F5E3F;
+    --forest-soft: #DCE8DF;
+    --crimson: #9B2C2C;
+    --crimson-soft: #F5DDDD;
+    --shadow-sm: 0 1px 2px rgba(26,24,23,0.04);
+    --shadow-md: 0 4px 16px rgba(26,24,23,0.06);
+    --shadow-lg: 0 12px 40px rgba(26,24,23,0.10);
+    --serif: 'Fraunces', 'Songti SC', 'STSong', serif;
+    --sans: 'Geist', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+    --mono: 'Geist Mono', ui-monospace, monospace;
+  }
+
+  html, body {
+    min-height: 100vh;
+    font-family: var(--sans);
+    color: var(--ink);
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(183,121,31,0.06), transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(47,94,63,0.05), transparent 50%),
+      #EFE9DE;
+  }
+
+  /* Paper texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent 0 2px, rgba(26,24,23,0.012) 2px 3px),
+      repeating-linear-gradient(90deg, transparent 0 2px, rgba(26,24,23,0.012) 2px 3px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .scene {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .scene-meta {
+    position: fixed;
+    top: 32px;
+    left: 32px;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 14px;
+    color: var(--ink-muted);
+    z-index: 2;
+  }
+  .scene-meta b {
+    font-style: normal;
+    font-weight: 600;
+    color: var(--ink-soft);
+    display: block;
+    font-size: 22px;
+    margin-bottom: 4px;
+    letter-spacing: -0.02em;
+  }
+
+  .scene-credit {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    z-index: 2;
+  }
+
+  /* ============ iPhone Frame ============ */
+  .iphone {
+    width: 390px;
+    height: 844px;
+    background: #0A0A0A;
+    border-radius: 55px;
+    padding: 11px;
+    box-shadow:
+      0 0 0 2px #1F1F1F,
+      0 0 0 4px #2A2A2A,
+      0 30px 60px -10px rgba(26,24,23,0.35),
+      0 60px 120px -20px rgba(26,24,23,0.25),
+      inset 0 0 2px rgba(255,255,255,0.05);
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .iphone::before {
+    content: '';
+    position: absolute;
+    left: -3px;
+    top: 110px;
+    width: 3px;
+    height: 32px;
+    background: #1F1F1F;
+    border-radius: 2px 0 0 2px;
+  }
+  .iphone::after {
+    content: '';
+    position: absolute;
+    right: -3px;
+    top: 180px;
+    width: 3px;
+    height: 60px;
+    background: #1F1F1F;
+    border-radius: 0 2px 2px 0;
+  }
+
+  .screen-frame {
+    width: 100%;
+    height: 100%;
+    background: var(--paper);
+    border-radius: 44px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Status bar */
+  .status-bar {
+    height: 48px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 32px 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+  }
+  .status-time { letter-spacing: -0.01em; }
+  .status-icons { display: flex; align-items: center; gap: 5px; }
+  .status-icons svg { display: block; }
+
+  /* Dynamic Island */
+  .dynamic-island {
+    position: absolute;
+    top: 11px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 36px;
+    background: #000;
+    border-radius: 20px;
+    z-index: 20;
+  }
+
+  /* App content */
+  .app {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+  .screen {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    padding: 8px 22px 100px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease;
+  }
+  .screen.active {
+    opacity: 1;
+    visibility: visible;
+  }
+  .screen::-webkit-scrollbar { width: 0; }
+
+  /* Large title (iOS pattern) */
+  .nav-large {
+    padding: 14px 0 18px;
+  }
+  .nav-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .nav-large h1 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 38px;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .nav-large h1 em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent);
+  }
+  .nav-large .subtitle {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--ink-muted);
+    line-height: 1.5;
+  }
+
+  /* ============ HOME SCREEN ============ */
+  .progress-hero {
+    background: linear-gradient(160deg, #1A1817 0%, #2A2520 100%);
+    border-radius: 24px;
+    padding: 24px 22px;
+    color: var(--paper);
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .progress-hero::after {
+    content: '';
+    position: absolute;
+    right: -30px;
+    top: -30px;
+    width: 180px;
+    height: 180px;
+    background: radial-gradient(circle, rgba(183,121,31,0.25), transparent 70%);
+    pointer-events: none;
+  }
+  .progress-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: rgba(250,248,244,0.5);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .progress-ring-wrap {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    position: relative;
+    z-index: 1;
+  }
+  .progress-ring {
+    width: 80px;
+    height: 80px;
+    flex-shrink: 0;
+  }
+  .progress-text {
+    flex: 1;
+  }
+  .progress-text .week {
+    font-family: var(--serif);
+    font-size: 32px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .progress-text .week em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent-soft);
+    font-size: 22px;
+  }
+  .progress-text .phase {
+    margin-top: 6px;
+    font-size: 12px;
+    color: rgba(250,248,244,0.7);
+  }
+  .progress-text .phase b { color: var(--accent-soft); font-weight: 500; }
+
+  /* Section header */
+  .section-h {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 24px 0 12px;
+  }
+  .section-h h2 {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .section-h .meta {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+  }
+
+  /* Today list */
+  .today-card {
+    background: var(--card);
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+  .today-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .today-item:last-child { border-bottom: none; }
+  .today-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink-muted);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .today-check.done {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .today-check.done::after {
+    content: '';
+    width: 11px;
+    height: 6px;
+    border-left: 2px solid white;
+    border-bottom: 2px solid white;
+    transform: rotate(-45deg) translate(1px, -1px);
+  }
+  .today-text {
+    flex: 1;
+    min-width: 0;
+  }
+  .today-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+  .today-title.done {
+    color: var(--ink-muted);
+    text-decoration: line-through;
+  }
+  .today-sub {
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .today-tag {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  /* Milestone */
+  .milestone-card {
+    background: var(--card);
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+    padding: 18px 20px;
+    position: relative;
+  }
+  .milestone-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 18px; bottom: 18px;
+    width: 3px;
+    background: var(--forest);
+    border-radius: 0 2px 2px 0;
+  }
+  .milestone-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--forest);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .milestone-title {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .milestone-desc {
+    font-size: 12px;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+  .milestone-countdown {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .milestone-countdown b {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
+    font-style: italic;
+  }
+
+  /* ============ ROADMAP SCREEN ============ */
+  .timeline {
+    margin-top: 8px;
+  }
+  .phase-block {
+    margin-bottom: 16px;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+  .phase-head {
+    padding: 18px 20px 14px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+  .phase-head.p1 { background: linear-gradient(135deg, #2C5F8A, #4A90E2); }
+  .phase-head.p2 { background: linear-gradient(135deg, #5B4FCF, #7B68EE); }
+  .phase-head.p3 { background: linear-gradient(135deg, #1F8870, #2EBC9F); }
+  .phase-num {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 11px;
+    opacity: 0.85;
+    letter-spacing: 0.05em;
+  }
+  .phase-title {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    margin-top: 2px;
+    line-height: 1.2;
+  }
+  .phase-meta {
+    margin-top: 6px;
+    display: flex;
+    gap: 14px;
+    font-size: 11px;
+    opacity: 0.9;
+  }
+  .phase-meta span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .phase-meta b {
+    font-weight: 600;
+  }
+
+  .phase-body {
+    padding: 16px 20px;
+  }
+  .phase-item {
+    display: flex;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .phase-item:last-child { border-bottom: none; }
+  .phase-week {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+    width: 38px;
+    padding-top: 1px;
+  }
+  .phase-content {
+    flex: 1;
+    min-width: 0;
+  }
+  .phase-content .h {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+  .phase-content .d {
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+
+  .phase-exit {
+    margin: 8px 20px 18px;
+    padding: 12px 14px;
+    background: var(--paper-warm);
+    border-radius: 12px;
+    border-left: 3px solid var(--accent);
+  }
+  .phase-exit .label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .phase-exit .text {
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+
+  /* ============ PROJECT SCREEN ============ */
+  .project-hero {
+    background: linear-gradient(160deg, #722F37 0%, #9B2C2C 60%, #B7791F 130%);
+    border-radius: 24px;
+    padding: 26px 24px 28px;
+    color: white;
+    margin-bottom: 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  .project-hero::before {
+    content: '⌬';
+    position: absolute;
+    right: -20px;
+    top: -30px;
+    font-size: 200px;
+    color: rgba(255,255,255,0.08);
+    line-height: 1;
+    font-family: serif;
+  }
+  .project-eyebrow {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0.75;
+    margin-bottom: 8px;
+  }
+  .project-name {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin-bottom: 4px;
+    position: relative;
+    z-index: 1;
+  }
+  .project-name em {
+    font-style: italic;
+    font-weight: 400;
+    color: rgba(255,255,255,0.85);
+  }
+  .project-sub {
+    font-size: 12px;
+    opacity: 0.85;
+    margin-top: 10px;
+    line-height: 1.5;
+    position: relative;
+    z-index: 1;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 10px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+  }
+  .stat-num {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .stat-num em {
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .stat-label {
+    font-size: 10px;
+    color: var(--ink-muted);
+    margin-top: 6px;
+    letter-spacing: 0.02em;
+  }
+
+  /* Pipeline flow */
+  .pipeline {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .pipeline-step {
+    display: flex;
+    gap: 12px;
+    padding: 10px 0;
+    align-items: center;
+    position: relative;
+  }
+  .pipeline-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 13px;
+    top: 36px;
+    bottom: -10px;
+    width: 1.5px;
+    background: linear-gradient(to bottom, var(--line) 50%, transparent 50%);
+    background-size: 2px 6px;
+  }
+  .pipeline-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--paper-warm);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 600;
+    font-size: 13px;
+    flex-shrink: 0;
+    border: 1.5px solid var(--accent);
+  }
+  .pipeline-text {
+    flex: 1;
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.4;
+  }
+  .pipeline-text b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* Output cards */
+  .output-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+  }
+  .output-card.academic {
+    background: linear-gradient(180deg, var(--forest-soft) 0%, var(--card) 60%);
+    border-color: var(--forest-soft);
+  }
+  .output-card.skill {
+    background: linear-gradient(180deg, var(--accent-soft) 0%, var(--card) 60%);
+    border-color: var(--accent-soft);
+  }
+  .output-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .academic .output-label { color: var(--forest); }
+  .skill .output-label { color: var(--accent); }
+  .output-title {
+    font-family: var(--serif);
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+  .output-list {
+    list-style: none;
+    font-size: 12px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+  }
+  .output-list li {
+    padding-left: 16px;
+    position: relative;
+    margin-bottom: 4px;
+  }
+  .output-list li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    font-weight: 600;
+  }
+  .academic .output-list li::before { color: var(--forest); }
+  .skill .output-list li::before { color: var(--accent); }
+
+  /* ============ TOOLS SCREEN ============ */
+  .tools-intro {
+    background: var(--paper-warm);
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 18px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    border-left: 3px solid var(--accent);
+  }
+  .tools-intro b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .tool-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .tool-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--paper-warm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 20px;
+  }
+  .tool-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .tool-name {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .tool-name span {
+    color: var(--accent);
+  }
+  .tool-desc {
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    line-height: 1.45;
+    margin-bottom: 6px;
+  }
+  .tool-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    color: var(--forest);
+    background: var(--forest-soft);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+  .tool-source::before {
+    content: '↩';
+    font-size: 11px;
+  }
+
+  /* ============ Tab Bar ============ */
+  .tab-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 84px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    background: rgba(250,248,244,0.78);
+    border-top: 0.5px solid rgba(0,0,0,0.08);
+    display: flex;
+    padding: 6px 8px 28px;
+    z-index: 30;
+  }
+  .tab-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 4px;
+    font-family: var(--sans);
+    color: var(--ink-muted);
+    transition: color 0.2s;
+  }
+  .tab-btn.active {
+    color: var(--accent);
+  }
+  .tab-btn svg {
+    width: 24px;
+    height: 24px;
+    stroke-width: 1.6;
+    transition: transform 0.2s;
+  }
+  .tab-btn.active svg {
+    transform: scale(1.05);
+  }
+  .tab-btn span {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+
+  /* Home indicator */
+  .home-indicator {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 134px;
+    height: 5px;
+    background: rgba(0,0,0,0.85);
+    border-radius: 3px;
+    z-index: 40;
+  }
+
+  /* Animations */
+  @keyframes float-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .screen.active > * {
+    animation: float-in 0.45s ease-out backwards;
+  }
+  .screen.active > *:nth-child(1) { animation-delay: 0.02s; }
+  .screen.active > *:nth-child(2) { animation-delay: 0.06s; }
+  .screen.active > *:nth-child(3) { animation-delay: 0.1s; }
+  .screen.active > *:nth-child(4) { animation-delay: 0.14s; }
+  .screen.active > *:nth-child(5) { animation-delay: 0.18s; }
+  .screen.active > *:nth-child(6) { animation-delay: 0.22s; }
+  .screen.active > *:nth-child(7) { animation-delay: 0.26s; }
+  .screen.active > *:nth-child(8) { animation-delay: 0.30s; }
+
+  /* Mobile responsive */
+  @media (max-width: 460px) {
+    .scene { padding: 20px 8px; }
+    .scene-meta, .scene-credit { display: none; }
+    .iphone {
+      transform: scale(0.92);
+      transform-origin: center;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="scene-meta">
+  <b>Pathway</b>
+  <em>3-month compressed roadmap · iOS demo</em>
+</div>
+<div class="scene-credit">学训合一 / 液冷板 SubAgent</div>
+
+<div class="scene">
+  <div class="iphone">
+    <div class="dynamic-island"></div>
+
+    <div class="screen-frame">
+      <div class="status-bar">
+        <div class="status-time">9:41</div>
+        <div class="status-icons">
+          <!-- Signal -->
+          <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor">
+            <rect x="0" y="7" width="3" height="4" rx="0.5"/>
+            <rect x="4.5" y="5" width="3" height="6" rx="0.5"/>
+            <rect x="9" y="2.5" width="3" height="8.5" rx="0.5"/>
+            <rect x="13.5" y="0" width="3" height="11" rx="0.5"/>
+          </svg>
+          <!-- WiFi -->
+          <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor">
+            <path d="M7.5 0C4.6 0 1.9 1 0 2.7l1.5 1.5C3 2.8 5.2 2 7.5 2s4.5 0.8 6 2.2L15 2.7C13.1 1 10.4 0 7.5 0zm0 4C5.6 4 3.8 4.7 2.5 6l1.5 1.5C4.9 6.6 6.1 6 7.5 6s2.6 0.6 3.5 1.5L12.5 6c-1.3-1.3-3.1-2-5-2zm0 4c-1 0-1.9 0.4-2.5 1l2.5 2.5L10 9c-0.6-0.6-1.5-1-2.5-1z"/>
+          </svg>
+          <!-- Battery -->
+          <svg width="27" height="12" viewBox="0 0 27 12" fill="none">
+            <rect x="0.5" y="0.5" width="22" height="11" rx="3" stroke="currentColor" stroke-opacity="0.4"/>
+            <rect x="2" y="2" width="19" height="8" rx="1.5" fill="currentColor"/>
+            <rect x="23" y="3.5" width="2" height="5" rx="1" fill="currentColor" fill-opacity="0.4"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="app">
+
+        <!-- ============ SCREEN 1: HOME ============ -->
+        <div class="screen active" id="screen-home">
+          <div class="nav-large">
+            <div class="nav-eyebrow">May 15 · Friday</div>
+            <h1>今日 <em>专注</em></h1>
+            <div class="subtitle">12 周 · 学 LLM Agent 训练 ⟷ 同时产出一篇 Applied Thermal / IJHMT 论文</div>
+          </div>
+
+          <div class="progress-hero">
+            <div class="progress-label">Pathway Progress</div>
+            <div class="progress-ring-wrap">
+              <svg class="progress-ring" viewBox="0 0 80 80">
+                <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(250,248,244,0.12)" stroke-width="6"/>
+                <circle cx="40" cy="40" r="34" fill="none" stroke="#B7791F" stroke-width="6"
+                        stroke-dasharray="213.6" stroke-dashoffset="195.8" stroke-linecap="round"
+                        transform="rotate(-90 40 40)"/>
+                <text x="40" y="44" text-anchor="middle" font-family="Fraunces" font-size="20" font-weight="600" fill="#FAF8F4">8<tspan font-size="11" font-style="italic">%</tspan></text>
+              </svg>
+              <div class="progress-text">
+                <div class="week">Week <em>1</em> / 12</div>
+                <div class="phase">阶段 <b>1 · 基础速通 + 工具设计</b></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-h">
+            <h2>本周重点</h2>
+            <div class="meta">W1 · 6 ITEMS</div>
+          </div>
+
+          <div class="today-card">
+            <div class="today-item">
+              <div class="today-check done"></div>
+              <div class="today-text">
+                <div class="today-title done">DPO 论文精读（Rafailov 2023）</div>
+                <div class="today-sub">理解 Bradley-Terry 模型与 KL 约束</div>
+              </div>
+              <div class="today-tag">PAPER</div>
+            </div>
+            <div class="today-item">
+              <div class="today-check done"></div>
+              <div class="today-text">
+                <div class="today-title done">GRPO 论文（DeepSeekMath）</div>
+                <div class="today-sub">和 PPO 的关键差异：group-relative baseline</div>
+              </div>
+              <div class="today-tag">PAPER</div>
+            </div>
+            <div class="today-item">
+              <div class="today-check"></div>
+              <div class="today-text">
+                <div class="today-title">TRL 源码：SFTTrainer 类</div>
+                <div class="today-sub">3 小时 · packing / loss masking 实现</div>
+              </div>
+              <div class="today-tag">CODE</div>
+            </div>
+            <div class="today-item">
+              <div class="today-check"></div>
+              <div class="today-text">
+                <div class="today-title">TRL 源码：DPOTrainer 类</div>
+                <div class="today-sub">对照 PEFT LoRA 配置</div>
+              </div>
+              <div class="today-tag">CODE</div>
+            </div>
+            <div class="today-item">
+              <div class="today-check"></div>
+              <div class="today-text">
+                <div class="today-title">Qwen2.5-3B + LoRA toy run</div>
+                <div class="today-sub">在 H800 一张卡上跑通 1-epoch</div>
+              </div>
+              <div class="today-tag">RUN</div>
+            </div>
+            <div class="today-item">
+              <div class="today-check"></div>
+              <div class="today-text">
+                <div class="today-title">梳理 LBM pipeline 既有接口</div>
+                <div class="today-sub">为 W3-4 工具封装做准备</div>
+              </div>
+              <div class="today-tag">PREP</div>
+            </div>
+          </div>
+
+          <div class="section-h">
+            <h2>下一里程碑</h2>
+            <div class="meta">PHASE 1 EXIT</div>
+          </div>
+          <div class="milestone-card">
+            <div class="milestone-label">Week 4 · 阶段 1 退出</div>
+            <div class="milestone-title">6 个液冷板工具接口 上线</div>
+            <div class="milestone-desc">把现有 LBM pipeline 包装成 OpenAI function schema，能被 Qwen toy 模型调用并返回结构化结果。这是后续所有训练数据的基石。</div>
+            <div class="milestone-countdown">
+              <span>距阶段退出</span>
+              <span><b>21</b> 天</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============ SCREEN 2: ROADMAP ============ -->
+        <div class="screen" id="screen-roadmap">
+          <div class="nav-large">
+            <div class="nav-eyebrow">12 Weeks · 3 Phases</div>
+            <h1>路线 <em>全景</em></h1>
+            <div class="subtitle">每个阶段都有明确退出条件 · 不达标不进入下阶段</div>
+          </div>
+
+          <div class="timeline">
+
+            <div class="phase-block">
+              <div class="phase-head p1">
+                <div class="phase-num">PHASE I · italic</div>
+                <div class="phase-title">基础速通 + 工具设计</div>
+                <div class="phase-meta">
+                  <span><b>4</b> 周</span>
+                  <span>W1 — W4</span>
+                  <span>约 <b>56</b> 小时</span>
+                </div>
+              </div>
+              <div class="phase-body">
+                <div class="phase-item">
+                  <div class="phase-week">W1-2</div>
+                  <div class="phase-content">
+                    <div class="h">LLM 训练速读</div>
+                    <div class="d">DPO + GRPO 两篇核心；TRL 源码读 SFT / DPO 两类；跑通 Qwen2.5-3B LoRA toy run</div>
+                  </div>
+                </div>
+                <div class="phase-item">
+                  <div class="phase-week">W3-4</div>
+                  <div class="phase-content">
+                    <div class="h">液冷板工具集落地</div>
+                    <div class="d">6 个 tool function 标准化封装 · OpenAI function schema · 单元测试</div>
+                  </div>
+                </div>
+              </div>
+              <div class="phase-exit">
+                <div class="label">Exit Criteria</div>
+                <div class="text">① 能复述 DPO vs GRPO 本质区别 &nbsp;② 6 个工具接口可调用 &nbsp;③ Toy SFT 跑通</div>
+              </div>
+            </div>
+
+            <div class="phase-block">
+              <div class="phase-head p2">
+                <div class="phase-num">PHASE II · italic</div>
+                <div class="phase-title">数据工程 + SFT 训练</div>
+                <div class="phase-meta">
+                  <span><b>4</b> 周</span>
+                  <span>W5 — W8</span>
+                  <span>约 <b>60</b> 小时</span>
+                </div>
+              </div>
+              <div class="phase-body">
+                <div class="phase-item">
+                  <div class="phase-week">W5-6</div>
+                  <div class="phase-content">
+                    <div class="h">ToolTrajectory 生产</div>
+                    <div class="d">从历史 LBM 日志转写 800 条正样本 + 200 条负样本 · thought-action-obs 三元组</div>
+                  </div>
+                </div>
+                <div class="phase-item">
+                  <div class="phase-week">W7-8</div>
+                  <div class="phase-content">
+                    <div class="h">SFT 训练 + 评估集</div>
+                    <div class="d">Qwen2.5-Coder-7B + LoRA · 30 题真实设计任务 · 任务完成率为核心指标</div>
+                  </div>
+                </div>
+              </div>
+              <div class="phase-exit">
+                <div class="label">Exit Criteria · 最关键</div>
+                <div class="text">① Schema 文档 v1 &nbsp;② SFT 模型完成率 ≥ 50% &nbsp;③ 与 GPT-4o baseline 对齐</div>
+              </div>
+            </div>
+
+            <div class="phase-block">
+              <div class="phase-head p3">
+                <div class="phase-num">PHASE III · italic</div>
+                <div class="phase-title">DPO + 双层 + 论文初稿</div>
+                <div class="phase-meta">
+                  <span><b>4</b> 周</span>
+                  <span>W9 — W12</span>
+                  <span>约 <b>70</b> 小时</span>
+                </div>
+              </div>
+              <div class="phase-body">
+                <div class="phase-item">
+                  <div class="phase-week">W9-10</div>
+                  <div class="phase-content">
+                    <div class="h">偏好对齐</div>
+                    <div class="d">从评估集挑胜/败对做 DPO · 同时跑一组 GRPO 做方法学对比</div>
+                  </div>
+                </div>
+                <div class="phase-item">
+                  <div class="phase-week">W11</div>
+                  <div class="phase-content">
+                    <div class="h">双层 Agent 架构</div>
+                    <div class="d">主 Agent（GPT-4o）+ 液冷板 SubAgent（自训）· Routing 决策训练</div>
+                  </div>
+                </div>
+                <div class="phase-item">
+                  <div class="phase-week">W12</div>
+                  <div class="phase-content">
+                    <div class="h">论文初稿 + Demo 视频</div>
+                    <div class="d">投 Applied Thermal Engineering / IJHMT</div>
+                  </div>
+                </div>
+              </div>
+              <div class="phase-exit">
+                <div class="label">Final Exit</div>
+                <div class="text">① DPO 后完成率 ≥ 75%（提升 ≥ 25pt）&nbsp;② 论文方法+实验章节完稿 &nbsp;③ Demo 可对外</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ============ SCREEN 3: PROJECT ============ -->
+        <div class="screen" id="screen-project">
+          <div class="nav-large">
+            <div class="nav-eyebrow">Project Spine · 12 Weeks</div>
+            <h1>液冷板 <em>SubAgent</em></h1>
+            <div class="subtitle">学习副产物 = 一篇可投顶刊的工程论文 + 一份对得起 JD 的技术作品集</div>
+          </div>
+
+          <div class="project-hero">
+            <div class="project-eyebrow">Vertical Domain Expert</div>
+            <div class="project-name">从 <em>液冷板设计</em><br/>到 自主 SubAgent</div>
+            <div class="project-sub">利用您现有 LBM autoresearch pipeline 作为数据工厂与验证场景。每周都有一份可用的训练产物，时间被同时复用为学习、研究、申报三件事。</div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-num"><em>6</em></div>
+              <div class="stat-label">标准化工具</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num">800<em>+</em></div>
+              <div class="stat-label">Trajectories</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num">75<em>%</em></div>
+              <div class="stat-label">目标完成率</div>
+            </div>
+          </div>
+
+          <div class="section-h">
+            <h2>Pipeline</h2>
+            <div class="meta">5 STAGES</div>
+          </div>
+          <div class="pipeline">
+            <div class="pipeline-step">
+              <div class="pipeline-num">1</div>
+              <div class="pipeline-text"><b>既有 LBM pipeline</b> · 11 拓扑 + D2Q9 BGK solver</div>
+            </div>
+            <div class="pipeline-step">
+              <div class="pipeline-num">2</div>
+              <div class="pipeline-text"><b>工具封装</b> · 6 个 function · 标准化 schema</div>
+            </div>
+            <div class="pipeline-step">
+              <div class="pipeline-num">3</div>
+              <div class="pipeline-text"><b>轨迹生产</b> · 历史实验日志转 thought-action-obs</div>
+            </div>
+            <div class="pipeline-step">
+              <div class="pipeline-num">4</div>
+              <div class="pipeline-text"><b>SFT → DPO</b> · Qwen2.5-Coder-7B + LoRA</div>
+            </div>
+            <div class="pipeline-step">
+              <div class="pipeline-num">5</div>
+              <div class="pipeline-text"><b>双层部署</b> · 主 Agent 路由调用 SubAgent</div>
+            </div>
+          </div>
+
+          <div class="section-h">
+            <h2>双重产出</h2>
+            <div class="meta">DUAL OUTPUTS</div>
+          </div>
+
+          <div class="output-card academic">
+            <div class="output-label">学术侧</div>
+            <div class="output-title">基于 LLM-Agent 的液冷板拓扑优化方法</div>
+            <ul class="output-list">
+              <li>工程领域 ToolTrajectory 标注范式</li>
+              <li>工业仿真+LLM 闭环 SubAgent 架构</li>
+              <li>任务完成率 vs 传统 BO 优化对比基准</li>
+            </ul>
+          </div>
+
+          <div class="output-card skill">
+            <div class="output-label">技能侧 · JD 对照</div>
+            <div class="output-title">SubAgent 训练全链路 0→1</div>
+            <ul class="output-list">
+              <li>ToolTrajectory 数据格式规范文档</li>
+              <li>任务完成率为核心的评估闭环</li>
+              <li>双层 Agent 联调实战经验</li>
+              <li>SFT / DPO / GRPO 三套技术对比</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- ============ SCREEN 4: TOOLS ============ -->
+        <div class="screen" id="screen-tools">
+          <div class="nav-large">
+            <div class="nav-eyebrow">6 Functions · OpenAI Schema</div>
+            <h1>工具 <em>映射</em></h1>
+            <div class="subtitle">您手头已有的资产，是别人没有的数据护城河</div>
+          </div>
+
+          <div class="tools-intro">
+            把您现有 <b>LBM autoresearch pipeline</b> 的每个能力封装成标准化 tool function，让 SubAgent 能调用。每个工具背后都对应着一项您已经做过的工程工作。
+          </div>
+
+          <div class="tool-card">
+            <div class="tool-icon">📐</div>
+            <div class="tool-body">
+              <div class="tool-name"><span>propose_</span>geometry</div>
+              <div class="tool-desc">根据热/流约束输出候选拓扑结构与几何参数</div>
+              <div class="tool-source">11 拓扑库参数化生成器</div>
+            </div>
+          </div>
+
+          <div class="tool-card">
+            <div class="tool-icon">🌊</div>
+            <div class="tool-body">
+              <div class="tool-name"><span>run_lbm_</span>simulation</div>
+              <div class="tool-desc">输入几何与边界条件 · 返回流场与温度场</div>
+              <div class="tool-source">D2Q9 BGK solver</div>
+            </div>
+          </div>
+
+          <div class="tool-card">
+            <div class="tool-icon">📊</div>
+            <div class="tool-body">
+              <div class="tool-name"><span>evaluate_thermal_</span>perf</div>
+              <div class="tool-desc">计算 Nu · ΔP · Re 等关键性能指标</div>
+              <div class="tool-source">既有指标计算模块</div>
+            </div>
+          </div>
+
+          <div class="tool-card">
+            <div class="tool-icon">📚</div>
+            <div class="tool-body">
+              <div class="tool-name"><span>query_</span>literature</div>
+              <div class="tool-desc">RAG 检索课题组论文库 · 引用相关先例</div>
+              <div class="tool-source">课题组文献数据库</div>
+            </div>
+          </div>
+
+          <div class="tool-card">
+            <div class="tool-icon">🎯</div>
+            <div class="tool-body">
+              <div class="tool-name"><span>optimize_</span>params</div>
+              <div class="tool-desc">在给定 budget 下做多目标参数寻优</div>
+              <div class="tool-source">既有 BO / 遗传算法循环</div>
+            </div>
+          </div>
+
+          <div class="tool-card">
+            <div class="tool-icon">📦</div>
+            <div class="tool-body">
+              <div class="tool-name"><span>generate_</span>cad</div>
+              <div class="tool-desc">将最终几何参数导出为 STL · 可制造交付</div>
+              <div class="tool-source">既有 STL 导出脚本</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="tab-bar">
+        <button class="tab-btn active" data-screen="home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M12 4l8 7v9a1 1 0 01-1 1h-5v-7h-4v7H5a1 1 0 01-1-1v-9l8-7z" stroke-linejoin="round"/>
+          </svg>
+          <span>概览</span>
+        </button>
+        <button class="tab-btn" data-screen="roadmap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <circle cx="5" cy="6" r="2"/>
+            <circle cx="12" cy="12" r="2"/>
+            <circle cx="19" cy="18" r="2"/>
+            <path d="M7 7l3 4M14 13l3 4" stroke-linecap="round" stroke-dasharray="2 2"/>
+          </svg>
+          <span>路线</span>
+        </button>
+        <button class="tab-btn" data-screen="project">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M12 3l9 5-9 5-9-5 9-5z" stroke-linejoin="round"/>
+            <path d="M3 13l9 5 9-5M3 18l9 5 9-5" stroke-linejoin="round"/>
+          </svg>
+          <span>项目</span>
+        </button>
+        <button class="tab-btn" data-screen="tools">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+          <span>工具</span>
+        </button>
+      </div>
+
+      <div class="home-indicator"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const tabs = document.querySelectorAll('.tab-btn');
+  const screens = document.querySelectorAll('.screen');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.screen;
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      screens.forEach(s => {
+        s.classList.remove('active');
+        if (s.id === 'screen-' + target) s.classList.add('active');
+      });
+      // Scroll to top of new screen
+      const activeScreen = document.getElementById('screen-' + target);
+      if (activeScreen) activeScreen.scrollTop = 0;
+    });
+  });
+
+  // Make today-check items toggleable
+  document.querySelectorAll('.today-check').forEach(check => {
+    check.addEventListener('click', () => {
+      check.classList.toggle('done');
+      const title = check.parentElement.querySelector('.today-title');
+      if (title) title.classList.toggle('done');
+    });
+  });
+</script>
+
+</body>
+</html>
